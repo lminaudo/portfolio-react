@@ -1,5 +1,5 @@
 import {Link} from 'react-router-dom';
-import LogoBig from '/assets/4.svg'
+import LogoBig from '../assets/4.svg'
 
 const Header = () => {
     return (

@@ -1,4 +1,4 @@
-import Logo from '/assets/9.svg';
+import Logo from '../assets/9.svg';
 
 interface LoadingScreenProps {
     fadeOut: boolean;

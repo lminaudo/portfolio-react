@@ -1,3 +1,8 @@
+import codeIcon from "../assets/code.svg";
+import databaseIcon from "../assets/database.svg";
+import cloudsIcon from "../assets/clouds.svg";
+import checkIcon from "../assets/check.svg";
+
 export interface Skill {
     name: string;
     icon: string;
@@ -7,22 +12,22 @@ export interface Skill {
 export const skills: Skill[] = [
     {
         name: "Programming",
-        icon: "/assets/code.svg",
+        icon: codeIcon,
         items: ["C/C++", "Python", "ABAP", "HTML/CSS", "JavaScript"],
     },
     {
         name: "Database",
-        icon: "/assets/database.svg",
+        icon: databaseIcon,
         items: ["MySQL", "SAP HANA"],
     },
     {
         name: "Cloud Computing",
-        icon: "/assets/clouds.svg",
+        icon: cloudsIcon,
         items: ["Google Cloud", "AWS", "Embedded Systems"],
     },
     {
         name: "Testing",
-        icon: "/assets/check.svg",
+        icon: checkIcon,
         items: ["HIL Testing", "Unit Testing"],
     },
 ];

@@ -6,10 +6,15 @@ import GradHat from "../assets/graduation-hat-and-diploma-svgrepo-com.svg";
 import {Link} from "react-router-dom";
 import {projects} from "../data/projects";
 import {education} from "../data/education";
+import { Helmet } from 'react-helmet-async';
 
 const About = () => {
     return (
         <>
+            <Helmet>
+                <title>About Me | Logan Minaudo</title>
+                <meta name="description" content="Learn more about Logan Minaudo, a Software Engineer with expertise in embedded systems, IT solutions, and software development." />
+            </Helmet>
             <div className="about-container">
                 <div className="page-header">
                     <h1>About Me</h1>

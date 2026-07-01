@@ -1,12 +1,13 @@
 import Logo from '../assets/9.svg';
 
 interface LoadingScreenProps {
-    fadeOut: boolean;
+    fadeOut?: boolean;
+    fullScreen?: boolean;
 }
 
-const LoadingScreen = ({fadeOut}: LoadingScreenProps) => {
+const LoadingScreen = ({fadeOut = false, fullScreen = true}: LoadingScreenProps) => {
     return (
-        <div className={`loading-screen${fadeOut ? ' fade-out' : ''}`}>
+        <div className={`loading-screen${fadeOut ? ' fade-out' : ''}${!fullScreen ? ' local' : ''}`}>
             <img src={Logo} alt="Loading" className="loading-logo"/>
         </div>
     );

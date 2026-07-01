@@ -1,8 +1,13 @@
 import ResumeDownload from "../components/ResumeDownload";
+import { Helmet } from 'react-helmet-async';
 
 const Contact = () => {
     return (
         <>
+            <Helmet>
+                <title>Contact | Logan Minaudo</title>
+                <meta name="description" content="Get in touch with Logan Minaudo via phone, email, or LinkedIn." />
+            </Helmet>
             <div className="page-header">
                 <h1>Contact</h1>
             </div>

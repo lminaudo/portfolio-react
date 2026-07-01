@@ -1,10 +1,15 @@
 import ProjectCard from "../components/ProjectCard";
 import ResumeDownload from "../components/ResumeDownload";
 import {projects} from "../data/projects";
+import { Helmet } from 'react-helmet-async';
 
 const Experience = () => {
     return (
         <>
+            <Helmet>
+                <title>Experience & Projects | Logan Minaudo</title>
+                <meta name="description" content="Explore projects and professional experience of Logan Minaudo." />
+            </Helmet>
             <div className="page-header">
                 <h1>Projects & Experience</h1>
             </div>

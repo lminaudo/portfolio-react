@@ -2,10 +2,15 @@ import Animation from "../components/Animation";
 import SkillCard from "../components/SkillCard";
 import {skills} from "../data/skills";
 import {Link} from "react-router-dom";
+import { Helmet } from 'react-helmet-async';
 
 const Home = () => {
     return (
         <>
+            <Helmet>
+                <title>Logan Minaudo | Software Engineer</title>
+                <meta name="description" content="Portfolio of Logan Minaudo, a Software Engineer specializing in IT solutions, embedded systems, and innovative software development." />
+            </Helmet>
             <section id="hero">
                 <div>
                     <h1>&#x1F44B;&#127995; Hello, I'm Logan Minaudo!

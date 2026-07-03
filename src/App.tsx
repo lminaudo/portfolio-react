@@ -1,6 +1,6 @@
 import {BrowserRouter as Router} from 'react-router-dom';
-import Layout from './componets/Layout';
-import ScrollWhenChangingPages from "./componets/ScollWhenChangingPages.tsx";
+import Layout from './components/Layout';
+import ScrollWhenChangingPages from "./components/ScollWhenChangingPages.tsx";
 
 function App() {
     return (

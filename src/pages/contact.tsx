@@ -1,7 +1,13 @@
+import ResumeDownload from "../components/ResumeDownload";
+import { Helmet } from 'react-helmet-async';
 
 const Contact = () => {
     return (
         <>
+            <Helmet>
+                <title>Contact | Logan Minaudo</title>
+                <meta name="description" content="Get in touch with Logan Minaudo via phone, email, or LinkedIn." />
+            </Helmet>
             <div className="page-header">
                 <h1>Contact</h1>
             </div>
@@ -19,19 +25,12 @@ const Contact = () => {
                     <li>
                         <span className="contact-icon">&#x1F5A5;</span>
                         LinkedIn:
-                        <a href="https://www.linkedin.com/in/logan-minaudo/" target="_blank">Logan Minaudo</a>
+                        <a href="https://www.linkedin.com/in/logan-minaudo/" target="_blank" rel="noopener noreferrer">Logan Minaudo</a>
                     </li>
                 </ul>
             </section>
 
-            <section className="resume-download">
-                <h3>Interested in learning more about my experience?</h3>
-                <p>Download my resume to see how I can contribute to your team.</p>
-                <a href="/assets/LoganMinaudoResume.pdf" download className="cta">
-                    <span className="cta-text">Download My Resume</span>
-                    <i className="cta-icon">⬇️</i>
-                </a>
-            </section>
+            <ResumeDownload/>
         </>
     );
 };

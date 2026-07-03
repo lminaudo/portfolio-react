@@ -20,7 +20,7 @@ spec:
         - name: dockerhub-conf
       containers:
         - name: loganminaudo-website
-          image: loganminaudo/loganminaudo-website:dd213db857772114d64eda32f9e80d5391384ee0
+          image: loganminaudo/loganminaudo-website:535ceb88d6f335cbcb7790c3430da8fed22b4cf6
           # This tells K8s to always check for a new image even if the tag is the same
           imagePullPolicy: Always
           ports:

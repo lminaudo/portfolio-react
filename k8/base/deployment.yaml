@@ -1,25 +1,26 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: loganminaudo-website-dev
+  name: loganminaudo-website
   labels:
-    app: loganminaudo-website-dev
+    app: loganminaudo-website
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: loganminaudo-website-dev
+      app: loganminaudo-website
   template:
     metadata:
       labels:
-        app: loganminaudo-website-dev
+        app: loganminaudo-website
     spec:
-      # Add this so K8s can pull from your Docker Hub if it's private
+      # Lets K8s pull from Docker Hub with your account (avoids anonymous rate limits)
       imagePullSecrets:
         - name: dockerhub-conf
       containers:
         - name: loganminaudo-website
-          image: loganminaudo/loganminaudo-website:dev-bbf6fe45584764dfc13f1e6484712b1d333d2559
+          # The tag is set per environment in overlays/<env>/kustomization.yaml (CI updates it)
+          image: loganminaudo/loganminaudo-website
           # Tags are unique commit SHAs, so the image only needs pulling once per node
           imagePullPolicy: IfNotPresent
           ports:

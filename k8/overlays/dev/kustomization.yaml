@@ -1,0 +1,51 @@
+# dev.loganminaudo.com, deployed from the DevK8 branch.
+# Point the dev ArgoCD Application at this folder on DevK8.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+# Keeps dev's objects apart from prod's if they share a namespace
+nameSuffix: -dev
+
+# CI rewrites newTag on every push to DevK8. Don't edit it by hand.
+images:
+  - name: loganminaudo/loganminaudo-website
+    newTag: dev-bbf6fe45584764dfc13f1e6484712b1d333d2559
+
+patches:
+  - target:
+      kind: IngressRoute
+    patch: |-
+      - op: replace
+        path: /spec/routes/0/match
+        value: Host(`dev.loganminaudo.com`)
+  - target:
+      kind: Job
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: dev.loganminaudo.com
+
+  # Same app label dev uses today, so the existing Deployment's selector doesn't change.
+  # (Patched by hand rather than with `labels:` so the purge-cache Job's pod never
+  # picks up the label and ends up behind the Service.)
+  - target:
+      kind: Deployment
+    patch: |-
+      - op: replace
+        path: /metadata/labels/app
+        value: loganminaudo-website-dev
+      - op: replace
+        path: /spec/selector/matchLabels/app
+        value: loganminaudo-website-dev
+      - op: replace
+        path: /spec/template/metadata/labels/app
+        value: loganminaudo-website-dev
+  - target:
+      kind: Service
+    patch: |-
+      - op: replace
+        path: /spec/selector/app
+        value: loganminaudo-website-dev

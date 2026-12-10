@@ -1,0 +1,30 @@
+# loganminaudo.com, deployed from the K8 branch.
+# Point the prod ArgoCD Application at this folder on K8.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+replicas:
+  - name: loganminaudo-website
+    count: 2
+
+# CI rewrites newTag on every push to K8. Don't edit it by hand.
+images:
+  - name: loganminaudo/loganminaudo-website
+    newTag: 0b870f8735e4b2d2d3e5db366778c8d1b847d3c4
+
+patches:
+  - target:
+      kind: IngressRoute
+    patch: |-
+      - op: replace
+        path: /spec/routes/0/match
+        value: Host(`loganminaudo.com`)
+  - target:
+      kind: Job
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: loganminaudo.com

@@ -3,6 +3,11 @@ on:
   push:
     branches: [ "K8" ]
 
+# Run one build per branch at a time, so two quick pushes can't race on the tag commit
+concurrency:
+  group: build-${{ github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   build:
     permissions:
@@ -11,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
@@ -18,10 +26,12 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: .
           push: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/loganminaudo-website:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/loganminaudo-website:${{ github.sha }}
@@ -40,4 +50,5 @@ jobs:
           # 3. Commit and push back to the K8 branch
           git add k8/deployment.yaml
           git commit -m "chore: update image tag to ${{ github.sha }}"
+          git pull --rebase origin K8
           git push origin K8

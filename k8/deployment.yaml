@@ -20,10 +20,22 @@ spec:
       containers:
         - name: loganminaudo-website
           image: loganminaudo/loganminaudo-website:dev-bbf6fe45584764dfc13f1e6484712b1d333d2559
-          # This tells K8s to always check for a new image even if the tag is the same
-          imagePullPolicy: Always
+          # Tags are unique commit SHAs, so the image only needs pulling once per node
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 30
           resources:
             requests:
               memory: "64Mi"

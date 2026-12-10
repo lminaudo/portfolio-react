@@ -6,8 +6,9 @@ metadata:
   annotations:
     # This tells ArgoCD to run the job AFTER the sync is successful
     argocd.argoproj.io/hook: PostSync
-    # This deletes the job pod automatically after it finishes
-    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+    # Delete the old job before re-creating it (so a failed run can't block the next sync),
+    # and clean up after a successful run
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
 spec:
   template:
     spec:
@@ -18,10 +19,10 @@ spec:
             - /bin/sh
             - -c
             - |
-              curl -X POST "https://api.cloudflare.com/client/v4/zones/${CF_ZONE_ID}/purge_cache" \
+              curl --fail-with-body -sS -X POST "https://api.cloudflare.com/client/v4/zones/${CF_ZONE_ID}/purge_cache" \
               -H "Authorization: Bearer ${CF_API_TOKEN}" \
               -H "Content-Type: application/json" \
-              --data '{"purge_everything":true}'
+              --data '{"hosts":["dev.loganminaudo.com"]}'
           env:
             - name: CF_ZONE_ID
               valueFrom:

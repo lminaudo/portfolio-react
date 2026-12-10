@@ -7,6 +7,5 @@ export default defineConfig({
   base: '/',
   server: {
     host: '0.0.0.0',  // Make it accessible on your local network
-    port: 80,  // Change the port to 80
   },
 })

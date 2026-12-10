@@ -1,14 +1,15 @@
 name: Build and Deploy
 
 # Same file on both branches:
-#   push to DevK8 -> build image dev-<sha>  -> bump k8/overlays/dev  -> ArgoCD deploys dev.loganminaudo.com
-#   push to K8    -> build image prod-<sha> -> bump k8/overlays/prod -> ArgoCD deploys loganminaudo.com
+#   push to develop -> build image dev-<sha>  -> bump k8/overlays/dev  -> ArgoCD deploys dev.loganminaudo.com
+#   push to main    -> build image prod-<sha> -> bump k8/overlays/prod -> ArgoCD deploys loganminaudo.com
 # Pull requests into either branch only render the manifests, to catch mistakes before merge.
+# DevK8 and K8 are the old names of develop and main; they can be dropped once the rename is done.
 on:
   push:
-    branches: [ "K8", "DevK8" ]
+    branches: [ "main", "develop", "K8", "DevK8" ]
   pull_request:
-    branches: [ "K8", "DevK8" ]
+    branches: [ "main", "develop", "K8", "DevK8" ]
   workflow_dispatch:
 
 jobs:
@@ -42,8 +43,8 @@ jobs:
         id: vars
         run: |
           case "${{ github.ref_name }}" in
-            K8)    echo "env=prod" >> "$GITHUB_OUTPUT" ;;
-            DevK8) echo "env=dev"  >> "$GITHUB_OUTPUT" ;;
+            main|K8)      echo "env=prod" >> "$GITHUB_OUTPUT" ;;
+            develop|DevK8) echo "env=dev"  >> "$GITHUB_OUTPUT" ;;
             *)     echo "::error::No environment for branch ${{ github.ref_name }}"; exit 1 ;;
           esac
 

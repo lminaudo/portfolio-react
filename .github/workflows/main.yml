@@ -1,15 +1,15 @@
 name: Build and Deploy
 
 # Same file on both branches:
-#   push to develop -> build image dev-<sha>  -> bump k8/overlays/dev  -> ArgoCD deploys dev.loganminaudo.com
-#   push to main    -> build image prod-<sha> -> bump k8/overlays/prod -> ArgoCD deploys loganminaudo.com
+#   push to dev  -> build image dev-<sha>  -> bump k8/overlays/dev  -> deploys dev.loganminaudo.com
+#   push to main -> build image prod-<sha> -> bump k8/overlays/prod -> deploys loganminaudo.com
 # Pull requests into either branch only render the manifests, to catch mistakes before merge.
-# DevK8 and K8 are the old names of develop and main; they can be dropped once the rename is done.
+# K8 and DevK8 are retired: pushes to them no longer build or deploy.
 on:
   push:
-    branches: [ "main", "develop", "K8", "DevK8" ]
+    branches: [ "main", "dev" ]
   pull_request:
-    branches: [ "main", "develop", "K8", "DevK8" ]
+    branches: [ "main", "dev" ]
   workflow_dispatch:
 
 jobs:
@@ -43,8 +43,8 @@ jobs:
         id: vars
         run: |
           case "${{ github.ref_name }}" in
-            main|K8)      echo "env=prod" >> "$GITHUB_OUTPUT" ;;
-            develop|DevK8) echo "env=dev"  >> "$GITHUB_OUTPUT" ;;
+            main) echo "env=prod" >> "$GITHUB_OUTPUT" ;;
+            dev)  echo "env=dev"  >> "$GITHUB_OUTPUT" ;;
             *)     echo "::error::No environment for branch ${{ github.ref_name }}"; exit 1 ;;
           esac
 
@@ -76,7 +76,7 @@ jobs:
           git config --global user.name "GitHub Actions"
           git config --global user.email "actions@github.com"
 
-          # Only this environment's overlay changes, so a later DevK8 -> K8 merge
+          # Only this environment's overlay changes, so a later dev -> main merge
           # never touches the prod tag.
           sed -i "s|^\(\s*newTag:\).*|\1 ${TAG}|" "$OVERLAY"
           git add "$OVERLAY"

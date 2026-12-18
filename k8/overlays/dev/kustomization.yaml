@@ -1,5 +1,5 @@
-# dev.loganminaudo.com, deployed from the DevK8 branch.
-# Point the dev ArgoCD Application at this folder on DevK8.
+# dev.loganminaudo.com, deployed from the dev branch.
+# Point the dev ArgoCD Application at this folder on dev.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
@@ -9,7 +9,7 @@ resources:
 # Keeps dev's objects apart from prod's if they share a namespace
 nameSuffix: -dev
 
-# CI rewrites newTag on every push to DevK8. Don't edit it by hand.
+# CI rewrites newTag on every push to dev. Don't edit it by hand.
 images:
   - name: loganminaudo/loganminaudo-website
     newTag: dev-f0a1bd38efe23e472f5cb2d7dc6c369e730dc8c5

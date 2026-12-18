@@ -12,7 +12,7 @@ nameSuffix: -dev
 # CI rewrites newTag on every push to dev. Don't edit it by hand.
 images:
   - name: loganminaudo/loganminaudo-website
-    newTag: dev-f0a1bd38efe23e472f5cb2d7dc6c369e730dc8c5
+    newTag: dev-3e61d3aa7bd687d9d492cf02ce2fcc5d3600762e
 
 patches:
   - target:

@@ -13,7 +13,7 @@ replicas:
 # CI rewrites newTag on every push to main. Don't edit it by hand.
 images:
   - name: loganminaudo/loganminaudo-website
-    newTag: 0b870f8735e4b2d2d3e5db366778c8d1b847d3c4
+    newTag: prod-c419d47107e89aeecd07007a46a628a50475078b
 
 patches:
   - target:

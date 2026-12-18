@@ -12,7 +12,7 @@ nameSuffix: -dev
 # CI rewrites newTag on every push to DevK8. Don't edit it by hand.
 images:
   - name: loganminaudo/loganminaudo-website
-    newTag: dev-bbf6fe45584764dfc13f1e6484712b1d333d2559
+    newTag: dev-f0a1bd38efe23e472f5cb2d7dc6c369e730dc8c5
 
 patches:
   - target:

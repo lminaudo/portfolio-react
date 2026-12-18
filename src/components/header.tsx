@@ -6,7 +6,7 @@ const Header = () => {
         <div className="container main-header">
             <div className="logo">
                 <Link to="/" aria-label="Navigate to Home">
-                    <img rel="preload" src={LogoBig} alt="Logan Minaudo Logo"/>
+                    <img src={LogoBig} alt="Logan Minaudo Logo"/>
                 </Link>
             </div>
             <nav className="main-nav">

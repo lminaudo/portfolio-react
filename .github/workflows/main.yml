@@ -1,24 +1,55 @@
-name: Build and Push
+name: Build and Deploy
+
+# Same file on both branches:
+#   push to develop -> build image dev-<sha>  -> bump k8/overlays/dev  -> ArgoCD deploys dev.loganminaudo.com
+#   push to main    -> build image prod-<sha> -> bump k8/overlays/prod -> ArgoCD deploys loganminaudo.com
+# Pull requests into either branch only render the manifests, to catch mistakes before merge.
+# DevK8 and K8 are the old names of develop and main; they can be dropped once the rename is done.
 on:
   push:
-    branches: [ "K8", "DevK8" ]
+    branches: [ "main", "develop", "K8", "DevK8" ]
+  pull_request:
+    branches: [ "main", "develop", "K8", "DevK8" ]
+  workflow_dispatch:
 
 jobs:
-  build:
-    permissions:
-      contents: write
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set image tag prefix
+      - name: Render both overlays
+        run: |
+          for env in dev prod; do
+            echo "::group::k8/overlays/$env"
+            kubectl kustomize "k8/overlays/$env"
+            echo "::endgroup::"
+          done
+
+  build:
+    if: github.event_name != 'pull_request'
+    needs: validate
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    # One build per branch at a time, so two quick pushes can't race on the tag commit
+    concurrency:
+      group: build-${{ github.ref_name }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick environment
         id: vars
         run: |
-          if [ "${{ github.ref_name }}" = "K8" ]; then
-            echo "env_tag=prod" >> $GITHUB_OUTPUT
-          else
-            echo "env_tag=dev" >> $GITHUB_OUTPUT
-          fi
+          case "${{ github.ref_name }}" in
+            main|K8)      echo "env=prod" >> "$GITHUB_OUTPUT" ;;
+            develop|DevK8) echo "env=dev"  >> "$GITHUB_OUTPUT" ;;
+            *)     echo "::error::No environment for branch ${{ github.ref_name }}"; exit 1 ;;
+          esac
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Login to Docker Hub
         uses: docker/login-action@v3
@@ -27,24 +58,28 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: .
           push: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/loganminaudo-website:${{ steps.vars.outputs.env_tag }}-latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/loganminaudo-website:${{ steps.vars.outputs.env_tag }}-${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/loganminaudo-website:${{ steps.vars.outputs.env }}-latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/loganminaudo-website:${{ steps.vars.outputs.env }}-${{ github.sha }}
 
-      - name: Update Kubernetes resources
+      - name: Point the overlay at the new image
+        env:
+          OVERLAY: k8/overlays/${{ steps.vars.outputs.env }}/kustomization.yaml
+          TAG: ${{ steps.vars.outputs.env }}-${{ github.sha }}
         run: |
-          # 1. Configure Git
           git config --global user.name "GitHub Actions"
           git config --global user.email "actions@github.com"
-          
-          # 2. Update the image tag in your deployment file
-          sed -i "s|image: .*|image: ${{ secrets.DOCKERHUB_USERNAME }}/loganminaudo-website:${{ steps.vars.outputs.env_tag }}-${{ github.sha }}|g" k8/deployment.yaml
-          
-          # 3. Commit and push back to the branch
-          git add k8/deployment.yaml
-          git commit -m "chore: update image tag to ${{ steps.vars.outputs.env_tag }}-${{ github.sha }}"
-          git push origin ${{ github.ref_name }}
+
+          # Only this environment's overlay changes, so a later DevK8 -> K8 merge
+          # never touches the prod tag.
+          sed -i "s|^\(\s*newTag:\).*|\1 ${TAG}|" "$OVERLAY"
+          git add "$OVERLAY"
+          git commit -m "chore(${{ steps.vars.outputs.env }}): deploy image ${TAG}"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"

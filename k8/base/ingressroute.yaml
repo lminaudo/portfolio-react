@@ -1,34 +1,33 @@
+# The host name is a placeholder: each overlay replaces both match rules.
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: loganminaudo-dev-website-tls
+  name: loganminaudo-website-tls
 spec:
   entryPoints:
     - websecure  # Port 443
   routes:
-    - match: Host(`dev.loganminaudo.com`)
+    - match: Host(`example.invalid`)
       kind: Rule
       services:
-        - name: loganminaudo-dev-website-service
+        - name: loganminaudo-website-service
           port: 80
   tls:
     certResolver: myresolver # The name of your Let's Encrypt resolver in Traefik
-
 ---
-# 2. The Redirect Route (Port 80)
+# Port 80: redirect everything to HTTPS
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: loganminaudo-dev-website-http
+  name: loganminaudo-website-http
 spec:
   entryPoints:
     - web
   routes:
-    - match: Host(`dev.loganminaudo.com`)
+    - match: Host(`example.invalid`)
       kind: Rule
       services:
-        - name: loganminaudo-dev-website-service
+        - name: loganminaudo-website-service
           port: 80
-      # THIS IS WHERE YOU USE THE MIDDLEWARE:
       middlewares:
         - name: force-https
